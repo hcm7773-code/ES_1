@@ -1,0 +1,8 @@
+{
+  "name": "華語作文分級檢定與AI智能評核系統",
+  "description": "提供初級至專家級作文檢定、AI六向維度評分、逐段精細批改、錯字標點校正、滿分範文賞析與數位檢定證書發放。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,13 +1,18 @@
 import React, { useState } from 'react';
 import { PROMPT_PRESETS, CERTIFICATION_LEVELS } from '../data/levels';
-import { PromptPreset, CertificationLevel, EssayGenre } from '../types';
-import { BookOpen, Sparkles, Filter, CheckCircle2, ArrowRight, Lightbulb, RefreshCw } from 'lucide-react';
+import { PromptPreset, CertificationLevel, EssayGenre, EvaluationResult } from '../types';
+import { SampleEssaysSearch } from './SampleEssaysSearch';
+import { SampleEssay } from '../data/sampleEssays';
+import { DailyChallengeWidget } from './DailyChallengeWidget';
+import { calculateStreakDays } from '../lib/streak';
+import { BookOpen, Sparkles, Filter, CheckCircle2, ArrowRight, Lightbulb, RefreshCw, FileText } from 'lucide-react';
 
 interface PromptBankProps {
   onSelectPrompt: (prompt: PromptPreset) => void;
+  portfolio?: EvaluationResult[];
 }
 
-export const PromptBank: React.FC<PromptBankProps> = ({ onSelectPrompt }) => {
+export const PromptBank: React.FC<PromptBankProps> = ({ onSelectPrompt, portfolio = [] }) => {
   const [selectedLevelFilter, setSelectedLevelFilter] = useState<string>('all');
   const [selectedGenreFilter, setSelectedGenreFilter] = useState<string>('all');
 
@@ -53,6 +58,24 @@ export const PromptBank: React.FC<PromptBankProps> = ({ onSelectPrompt }) => {
     }
   };
 
+  const handleSelectSampleForPractice = (sample: SampleEssay) => {
+    const customPrompt: PromptPreset = {
+      id: `sample-practice-${sample.id}`,
+      title: `${sample.title} (仿寫觀摩)`,
+      level: sample.level,
+      genre: sample.genre,
+      minWords: Math.max(300, sample.wordCount - 200),
+      maxWords: sample.wordCount + 300,
+      description: `【範文仿寫模式】${sample.summary}`,
+      writingTips: sample.keyTechniques,
+      sampleOutlines: sample.paragraphs.map((p) => p.title),
+      exemplarExcerpt: sample.paragraphs[0]?.content.slice(0, 60) + '...',
+    };
+    onSelectPrompt(customPrompt);
+  };
+
+  const { currentStreak, isTodayCompleted } = calculateStreakDays(portfolio);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Top Banner */}
@@ -76,6 +99,13 @@ export const PromptBank: React.FC<PromptBankProps> = ({ onSelectPrompt }) => {
           <Sparkles className="w-4 h-4" /> AI 智能自訂命題
         </button>
       </div>
+
+      {/* Daily Challenge Widget */}
+      <DailyChallengeWidget
+        onSelectPrompt={onSelectPrompt}
+        streakDays={currentStreak}
+        isTodayCompleted={isTodayCompleted}
+      />
 
       {/* Filter Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
@@ -170,6 +200,9 @@ export const PromptBank: React.FC<PromptBankProps> = ({ onSelectPrompt }) => {
           );
         })}
       </div>
+
+      {/* Sample Essays Search & Model Essay Inspection */}
+      <SampleEssaysSearch onSelectSampleForPractice={handleSelectSampleForPractice} />
 
       {/* AI Custom Prompt Generator Modal */}
       {showAiGenModal && (

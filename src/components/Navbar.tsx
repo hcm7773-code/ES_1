@@ -1,15 +1,27 @@
 import React from 'react';
-import { Award, BookOpen, PenTool, History, HelpCircle } from 'lucide-react';
+import { Award, BookOpen, PenTool, History, HelpCircle, Sun, Moon } from 'lucide-react';
 
 interface NavbarProps {
   activeTab: 'editor' | 'levels' | 'prompts' | 'portfolio';
   setActiveTab: (tab: 'editor' | 'levels' | 'prompts' | 'portfolio') => void;
   certificateCount: number;
+  theme?: 'dark' | 'light';
+  onToggleTheme?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, certificateCount }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  activeTab,
+  setActiveTab,
+  certificateCount,
+  theme = 'dark',
+  onToggleTheme,
+}) => {
   return (
-    <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 text-slate-100 shadow-md">
+    <header className={`sticky top-0 z-40 backdrop-blur border-b shadow-md transition-colors ${
+      theme === 'light'
+        ? 'bg-white/95 border-slate-200 text-slate-800'
+        : 'bg-slate-900/95 border-slate-800 text-slate-100'
+    }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand */}
         <div 
@@ -21,14 +33,18 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, certifi
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-bold text-lg sm:text-xl tracking-tight text-white group-hover:text-amber-400 transition-colors">
+              <h1 className={`font-bold text-lg sm:text-xl tracking-tight transition-colors ${
+                theme === 'light' ? 'text-slate-900 group-hover:text-amber-600' : 'text-white group-hover:text-amber-400'
+              }`}>
                 華語作文分級檢定系統
               </h1>
-              <span className="bg-amber-500/20 text-amber-300 text-xs font-semibold px-2 py-0.5 rounded border border-amber-500/30">
+              <span className={`text-xs font-semibold px-2 py-0.5 rounded border ${
+                theme === 'light' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+              }`}>
                 AI 智能評核
               </span>
             </div>
-            <p className="text-xs text-slate-400 hidden sm:block">
+            <p className={`text-xs hidden sm:block ${theme === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
               初級至專家級 · 即時評分 · 逐段批改 · 數位證書
             </p>
           </div>
@@ -41,6 +57,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, certifi
             className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all ${
               activeTab === 'editor'
                 ? 'bg-amber-500 text-slate-950 font-semibold shadow'
+                : theme === 'light'
+                ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 : 'text-slate-300 hover:text-white hover:bg-slate-800'
             }`}
           >
@@ -53,6 +71,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, certifi
             className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all ${
               activeTab === 'prompts'
                 ? 'bg-amber-500 text-slate-950 font-semibold shadow'
+                : theme === 'light'
+                ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 : 'text-slate-300 hover:text-white hover:bg-slate-800'
             }`}
           >
@@ -66,6 +86,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, certifi
             className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all ${
               activeTab === 'levels'
                 ? 'bg-amber-500 text-slate-950 font-semibold shadow'
+                : theme === 'light'
+                ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 : 'text-slate-300 hover:text-white hover:bg-slate-800'
             }`}
           >
@@ -79,6 +101,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, certifi
             className={`relative flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all ${
               activeTab === 'portfolio'
                 ? 'bg-amber-500 text-slate-950 font-semibold shadow'
+                : theme === 'light'
+                ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 : 'text-slate-300 hover:text-white hover:bg-slate-800'
             }`}
           >
@@ -91,6 +115,25 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, certifi
               </span>
             )}
           </button>
+
+          {/* Theme Toggle Button */}
+          {onToggleTheme && (
+            <button
+              onClick={onToggleTheme}
+              className={`ml-1 sm:ml-2 p-2 rounded-lg transition-all flex items-center justify-center border ${
+                theme === 'light'
+                  ? 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-300'
+                  : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border-slate-700'
+              }`}
+              title={theme === 'dark' ? '切換為明亮模式' : '切換為深色模式'}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-indigo-600" />
+              )}
+            </button>
+          )}
         </nav>
       </div>
     </header>

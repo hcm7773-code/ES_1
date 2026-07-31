@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { EvaluationResult } from '../types';
 import { CERTIFICATION_LEVELS } from '../data/levels';
-import { Award, CheckCircle2, ShieldCheck, Printer, Share2, Sparkles } from 'lucide-react';
+import { downloadCertificatePDFFromElement } from '../lib/pdf';
+import { Award, CheckCircle2, ShieldCheck, Printer, Download, Sparkles, Loader2 } from 'lucide-react';
 
 interface DigitalCertificateProps {
   evaluation: EvaluationResult;
@@ -9,10 +10,27 @@ interface DigitalCertificateProps {
 }
 
 export const DigitalCertificate: React.FC<DigitalCertificateProps> = ({ evaluation, onClose }) => {
+  const [isExporting, setIsExporting] = useState<boolean>(false);
   const levelInfo = CERTIFICATION_LEVELS.find((l) => l.id === evaluation.level) || CERTIFICATION_LEVELS[1];
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleDownloadPDF = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      await downloadCertificatePDFFromElement(
+        'printable-certificate',
+        `華語作文檢定證書_${evaluation.authorName}_《${evaluation.essayTitle}》.pdf`
+      );
+    } catch (err: any) {
+      console.error('PDF Export Error:', err);
+      alert('產生 PDF 證書失敗，請嘗試使用「列印」功能儲存為 PDF。');
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -29,11 +47,28 @@ export const DigitalCertificate: React.FC<DigitalCertificateProps> = ({ evaluati
 
         <div className="flex items-center gap-2 print:hidden">
           <button
-            onClick={handlePrint}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-lg transition-colors shadow-md"
+            onClick={handleDownloadPDF}
+            disabled={isExporting}
+            className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-lg transition-colors shadow-md disabled:opacity-50"
           >
-            <Printer className="w-4 h-4" /> 列印或下載證書
+            {isExporting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" /> 下載證書 PDF 中...
+              </>
+            ) : (
+              <>
+                <Download className="w-4 h-4" /> 下載數位證書 PDF
+              </>
+            )}
           </button>
+
+          <button
+            onClick={handlePrint}
+            className="flex items-center gap-2 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold rounded-lg transition-colors border border-slate-700"
+          >
+            <Printer className="w-4 h-4" /> 列印證書
+          </button>
+
           {onClose && (
             <button
               onClick={onClose}

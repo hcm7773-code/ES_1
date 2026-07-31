@@ -12,6 +12,10 @@ export async function playBase64Audio(base64Data: string, sampleRate = 24000): P
     // Standard WAV/MP3 header check or raw PCM fallback
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate });
 
+    if (audioContext.state === 'suspended') {
+      await audioContext.resume();
+    }
+
     // Try standard decodeAudioData first
     try {
       const decodedData = await audioContext.decodeAudioData(bytes.buffer.slice(0));
@@ -22,7 +26,7 @@ export async function playBase64Audio(base64Data: string, sampleRate = 24000): P
       return;
     } catch {
       // If raw PCM 16-bit mono
-      const pcm16 = new Int16Array(bytes.buffer);
+      const pcm16 = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
       const float32 = new Float32Array(pcm16.length);
       for (let i = 0; i < pcm16.length; i++) {
         float32[i] = pcm16[i] / 32768;

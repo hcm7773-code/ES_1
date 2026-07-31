@@ -206,6 +206,23 @@ ${content}
     resultJson.id = 'eval-' + Date.now();
     resultJson.issuedAt = new Date().toISOString();
 
+    // Ensure accurate word count for Chinese characters
+    resultJson.wordCount = content.replace(/\s+/g, '').length;
+
+    // Fallbacks for array and object fields
+    resultJson.strengths = resultJson.strengths || [];
+    resultJson.areasForImprovement = resultJson.areasForImprovement || [];
+    resultJson.paragraphCorrections = resultJson.paragraphCorrections || [];
+    resultJson.annotations = resultJson.annotations || [];
+    resultJson.dimensionScores = {
+      theme: resultJson.dimensionScores?.theme ?? 80,
+      structure: resultJson.dimensionScores?.structure ?? 80,
+      diction: resultJson.dimensionScores?.diction ?? 80,
+      punctuation: resultJson.dimensionScores?.punctuation ?? 80,
+      depth: resultJson.dimensionScores?.depth ?? 80,
+      levelFit: resultJson.dimensionScores?.levelFit ?? 80,
+    };
+
     res.json(resultJson);
   } catch (err: any) {
     console.error('Evaluate Error:', err);
